@@ -15,25 +15,15 @@
     <header class="topbar">
       <a class="brand" href="#" aria-label="Pokédex, accueil"><span class="brand-ball"><i></i></span><span>Pokédex<span class="brand-dot">.</span></span></a>
       <span class="region-pill"><span class="green-dot"></span> KANTO <b>001—151</b></span>
-      <button class="icon-btn" id="aboutBtn" aria-label="À propos">i</button>
     </header>
 
-    <section class="hero">
-      <div class="hero-copy"><span class="eyebrow"><span></span> VOTRE COMPAGNON DE VOYAGE</span>
-        <h1>Le monde Pokémon,<br><em>dans votre poche.</em></h1>
-        <p>Un visage familier ? Prenez-le en photo ou recherchez-le dans le Pokédex de Kanto.</p>
-      </div>
-      <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-ball"><div></div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span></div>
-    </section>
-
     <section class="lookup card">
-      <div class="section-heading"><div><span class="step">01</span><h2>Qui avez-vous rencontré ?</h2></div><span class="helper">Choisissez votre méthode</span></div>
       <div class="lookup-grid">
-        <label class="photo-tile" for="photoInput"><span class="camera-icon">⌗</span><span class="tile-title">Reconnaître par photo</span><span class="tile-sub">Appareil photo ou galerie</span><span class="tile-arrow">↗</span><input id="photoInput" type="file" accept="image/*" capture="environment" /></label>
-        <div class="search-wrap"><label class="search-label" for="searchInput">RECHERCHER DANS LE POKÉDEX</label><div class="search-box"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Nom ou numéro…" autocomplete="off"/><kbd>⌘ K</kbd></div><div class="suggestions" id="suggestions"></div></div>
+        <label class="photo-tile" for="photoInput"><span class="camera-icon">⌗</span><span class="tile-title">Prendre une photo</span><span class="tile-sub">Photographier ou choisir une image</span><input id="photoInput" type="file" accept="image/*" capture="environment" /></label>
+        <div class="search-wrap"><label class="search-label" for="searchInput">RECHERCHE</label><div class="search-box"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Nom ou numéro…" autocomplete="off"/><kbd>⌘ K</kbd></div><div class="suggestions" id="suggestions"></div></div>
       </div>
-      <div class="photo-preview" id="photoPreview" hidden><img id="previewImage" alt="Photo choisie"/><div><strong>Photo prête</strong><span>Choisissez le Pokémon ci-dessus pour consulter sa fiche.</span></div><button id="clearPhoto" aria-label="Retirer la photo">×</button></div>
-      <div class="photo-detection" id="photoDetection" hidden></div><p class="photo-note"><span>✦</span> Astuce : cadrez le Pokémon au centre et évitez les dialogues et les menus du jeu.</p>
+      <div class="photo-preview" id="photoPreview" hidden><img id="previewImage" alt="Photo sélectionnée"/><div><strong>Image sélectionnée</strong></div><button id="clearPhoto" aria-label="Retirer la photo">×</button></div>
+      <div class="photo-detection" id="photoDetection" hidden></div>
     </section>
 
     <section class="result-area" id="resultArea">
@@ -42,11 +32,8 @@
       <div class="profile card" id="profile" hidden></div>
     </section>
 
-    <section class="discover"><div class="section-heading"><div><span class="step">02</span><h2>À découvrir</h2></div><button id="randomBtn" class="text-button">Au hasard <span>↗</span></button></div><div class="discover-grid" id="discoverGrid"></div></section>
-    <footer><span class="footer-ball"></span><span>Fait pour les dresseurs curieux.</span><span class="footer-right">Pokédex Kanto · 001–151</span></footer>
   </main>
   <div class="toast" id="toast"></div>
-  <dialog id="aboutDialog"><button class="dialog-close" id="closeDialog">×</button><span class="eyebrow"><span></span> À PROPOS</span><h2>Un petit guide de Kanto.</h2><p>Cette première version couvre les 151 Pokémon originaux. La photo est analysée directement dans votre navigateur et n’est pas envoyée à un serveur. La reconnaissance peut hésiter sur une capture de jeu : vous pourrez alors choisir parmi les propositions.</p><p>Les fiches et illustrations viennent de PokéAPI. Le modèle visuel est fourni par <a href="https://github.com/Ansh9045/Cosmidex" target="_blank" rel="noreferrer">Cosmidex</a>. Une connexion Internet est nécessaire pour charger ces ressources.</p><button class="dialog-ok" id="okayDialog">Compris</button></dialog>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" crossorigin="anonymous"></script>
   <script src="app.js"></script>
 </body>
