@@ -10,10 +10,10 @@ const TYPE_FR_URL=`${API}/type/`;
 let pokemon=[]; let current=null; let toastTimer; let visionModel=null; let visionPromise=null;let selectedPhotoFile=null;let photoFocus=null;
 const $=s=>document.querySelector(s);
 const num=n=>String(n).padStart(3,'0');
-const DEX_CACHE_KEY='pokedex-kanto-v1';
-function validDex(rows){return Array.isArray(rows)&&rows.length===151&&rows.every((p,i)=>p.id===i+1&&typeof p.key==='string'&&typeof p.name==='string'&&Array.isArray(p.types)&&Array.isArray(p.typeIds))}
+const DEX_CACHE_KEY='pokedex-kanto-v2';
+function validDex(rows){return Array.isArray(rows)&&rows.length===151&&rows.every((p,i)=>p.id===i+1&&typeof p.key==='string'&&typeof p.name==='string'&&Array.isArray(p.types)&&Array.isArray(p.typeIds)&&Array.isArray(p.fireRedSprites))}
 function showLoadedDex(rows){pokemon=rows;$('#loading').hidden=true;$('#status').hidden=true;if(location.hash){const id=Number(location.hash.slice(1));if(id>0&&id<152)showPokemon(id)}}
-async function loadDex(){let cached=null;try{cached=JSON.parse(localStorage.getItem(DEX_CACHE_KEY)||'null')}catch{}if(validDex(cached)){showLoadedDex(cached);return}try{const base=await fetch(`${API}/pokemon?limit=151`).then(r=>{if(!r.ok)throw Error(`PokéAPI a répondu ${r.status}.`);return r.json()});const rows=await Promise.all(base.results.map(async (entry,i)=>{const response=await fetch(entry.url);if(!response.ok)throw Error(`PokéAPI a répondu ${response.status} pour la fiche ${i+1}.`);const d=await response.json();$('#loadCount').textContent=`${i+1} / 151`;return {id:d.id,key:d.name,name:FR_NAMES[d.name]||cap(d.name.replaceAll('-',' ')),sprite:d.sprites.other?.['official-artwork']?.front_default||d.sprites.front_default,fireRedSprite:d.sprites.versions?.['generation-iii']?.['firered-leafgreen']?.front_default,types:d.types.sort((a,b)=>a.slot-b.slot).map(t=>t.type.name),typeIds:d.types.map(t=>t.type.url)}}));try{localStorage.setItem(DEX_CACHE_KEY,JSON.stringify(rows))}catch(error){console.warn('Le cache local du Pokédex est indisponible :',error)}showLoadedDex(rows)}catch(e){if(validDex(cached)){showLoadedDex(cached);return}$('#loading').hidden=true;$('#status').hidden=false;$('#status').innerHTML=`Impossible de charger le Pokédex (${String(e?.message||'erreur réseau').replace(/[<>&"']/g,'')}). Vérifiez votre connexion, puis <button class="text-button" onclick="location.reload()">réessayez</button>.`;console.error('Chargement du Pokédex :',e)}}
+async function loadDex(){let cached=null;try{cached=JSON.parse(localStorage.getItem(DEX_CACHE_KEY)||'null')}catch{}if(validDex(cached)){showLoadedDex(cached);return}try{const base=await fetch(`${API}/pokemon?limit=151`).then(r=>{if(!r.ok)throw Error(`PokéAPI a répondu ${r.status}.`);return r.json()});const rows=await Promise.all(base.results.map(async (entry,i)=>{const response=await fetch(entry.url);if(!response.ok)throw Error(`PokéAPI a répondu ${response.status} pour la fiche ${i+1}.`);const d=await response.json();$('#loadCount').textContent=`${i+1} / 151`;return {id:d.id,key:d.name,name:FR_NAMES[d.name]||cap(d.name.replaceAll('-',' ')),sprite:d.sprites.other?.['official-artwork']?.front_default||d.sprites.front_default,fireRedSprites:[d.sprites.versions?.['generation-iii']?.['firered-leafgreen']?.front_default,d.sprites.versions?.['generation-iii']?.['firered-leafgreen']?.back_default].filter(Boolean),types:d.types.sort((a,b)=>a.slot-b.slot).map(t=>t.type.name),typeIds:d.types.map(t=>t.type.url)}}));try{localStorage.setItem(DEX_CACHE_KEY,JSON.stringify(rows))}catch(error){console.warn('Le cache local du Pokédex est indisponible :',error)}showLoadedDex(rows)}catch(e){if(validDex(cached)){showLoadedDex(cached);return}$('#loading').hidden=true;$('#status').hidden=false;$('#status').innerHTML=`Impossible de charger le Pokédex (${String(e?.message||'erreur réseau').replace(/[<>&"']/g,'')}). Vérifiez votre connexion, puis <button class="text-button" onclick="location.reload()">réessayez</button>.`;console.error('Chargement du Pokédex :',e)}}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function typeLabel(t){return FR_TYPES[t]||cap(t)}
 function typeIcon(t){const id=TYPE_IDS[t];return id?`<img class="type-icon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/small/${id}.png" alt="" loading="lazy">`:''}
@@ -37,17 +37,17 @@ function photoCrops(image,focus){const w=image.naturalWidth,h=image.naturalHeigh
 function drawCircularCrop(image,crop,canvas){canvas.width=224;canvas.height=224;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,224,224);ctx.imageSmoothingEnabled=false;ctx.save();ctx.beginPath();ctx.arc(112,112,111,0,Math.PI*2);ctx.clip();ctx.drawImage(image,crop.x,crop.y,crop.side,crop.side,0,0,224,224);ctx.restore();return ctx}
 async function predictCrop(model,image,crop){const canvas=document.createElement('canvas'),ctx=drawCircularCrop(image,crop,canvas);const input=tf.tidy(()=>tf.browser.fromPixels(canvas).toFloat().div(255).expandDims(0));let result;try{result=model.execute(input)}finally{input.dispose()}const outputs=Array.isArray(result)?result:[result];try{if(outputs.length!==1)throw Error(`Le modèle a renvoyé ${outputs.length} sorties au lieu d’une.`);const tensor=outputs[0],values=await tensor.data();if(values.length!==MODEL_CLASSES.length)throw Error(`Le modèle renvoie ${values.length} classes au lieu de ${MODEL_CLASSES.length}.`);return Array.from(values)}finally{outputs.forEach(t=>t.dispose())}}
 const fireRedTemplateCache=new Map();
-async function loadFireRedTemplate(p){if(!p.fireRedSprite)return null;if(fireRedTemplateCache.has(p.id))return fireRedTemplateCache.get(p.id);const task=new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,64,64);const pixels=ctx.getImageData(0,0,64,64).data,samples=[];for(let y=1;y<63;y+=2)for(let x=1;x<63;x+=2){const i=(y*64+x)*4;if(pixels[i+3]>180)samples.push([x,y,pixels[i],pixels[i+1],pixels[i+2]])}resolve({pokemon:p,samples})}catch(error){reject(error)}};image.onerror=()=>reject(Error('Sprite FireRed indisponible'));image.src=p.fireRedSprite});fireRedTemplateCache.set(p.id,task);return task}
+async function loadFireRedTemplate(p,src,variant){const cacheKey=`${p.id}:${variant}`;if(!src)return null;if(fireRedTemplateCache.has(cacheKey))return fireRedTemplateCache.get(cacheKey);const task=new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,64,64);const pixels=ctx.getImageData(0,0,64,64).data,samples=[],backgroundSamples=[];for(let y=1;y<63;y+=3)for(let x=1;x<63;x+=3){const i=(y*64+x)*4;if(pixels[i+3]>180)samples.push([x,y,pixels[i],pixels[i+1],pixels[i+2]]);else backgroundSamples.push([x,y])}resolve({pokemon:p,samples,backgroundSamples})}catch(error){reject(error)}};image.onerror=()=>reject(Error('Sprite FireRed indisponible'));image.src=src});fireRedTemplateCache.set(cacheKey,task);return task}
 async function matchFireRedSprites(image,crops,panel){
-  const templates=[];
-  for(let i=0;i<pokemon.length;i+=20){
-    const batch=await Promise.all(pokemon.slice(i,i+20).map(p=>loadFireRedTemplate(p).catch(()=>null)));
+  const templates=[],references=pokemon.flatMap(p=>(p.fireRedSprites||[]).map((src,variant)=>({pokemon:p,src,variant})));
+  for(let i=0;i<references.length;i+=20){
+    const batch=await Promise.all(references.slice(i,i+20).map(ref=>loadFireRedTemplate(ref.pokemon,ref.src,ref.variant).catch(()=>null)));
     templates.push(...batch.filter(Boolean));
-    panel.querySelector('.model-state').innerHTML=`<span class="loader"></span> Comparaison aux sprites Rouge Feu… ${Math.min(i+20,pokemon.length)}/${pokemon.length}`;
+    panel.querySelector('.model-state').innerHTML=`<span class="loader"></span> Comparaison aux sprites Rouge Feu… ${Math.min(i+20,references.length)}/${references.length}`;
   }
   if(!templates.length)return [];
   const bestByPokemon=new Map();
-  const scales=[40,56,72,88,104,120,136,152,168,184],offsets=[-16,0,16];
+  const scales=[40,56,72,88,104,120,136,152,168,184],offsets=[-24,0,24];
   for(const crop of crops){
     const canvas=document.createElement('canvas');canvas.width=224;canvas.height=224;
     const ctx=drawCircularCrop(image,crop,canvas);
@@ -58,14 +58,17 @@ async function matchFireRedSprites(image,crops,panel){
         for(const dx of offsets)for(const dy of offsets){
           const left=Math.max(0,Math.min(224-size,(224-size)/2+dx));
           const top=Math.max(0,Math.min(224-size,(224-size)/2+dy));
-          let error=0;
+          let foregroundError=0,backgroundR=0,backgroundG=0,backgroundB=0;
           for(const [sx,sy,r,g,b] of template.samples){
             const x=Math.min(223,left+Math.round(sx*size/64));
             const y=Math.min(223,top+Math.round(sy*size/64));
             const i=(y*224+x)*4;
-            error+=Math.abs(target[i]-r)+Math.abs(target[i+1]-g)+Math.abs(target[i+2]-b);
+            foregroundError+=Math.abs(target[i]-r)+Math.abs(target[i+1]-g)+Math.abs(target[i+2]-b);
           }
-          const score=1-error/(template.samples.length*3*255);
+          for(const [sx,sy] of template.backgroundSamples){const x=Math.min(223,left+Math.round(sx*size/64)),y=Math.min(223,top+Math.round(sy*size/64)),i=(y*224+x)*4;backgroundR+=target[i];backgroundG+=target[i+1];backgroundB+=target[i+2]}
+          const count=template.backgroundSamples.length||1,meanR=backgroundR/count,meanG=backgroundG/count,meanB=backgroundB/count;let backgroundError=0;
+          for(const [sx,sy] of template.backgroundSamples){const x=Math.min(223,left+Math.round(sx*size/64)),y=Math.min(223,top+Math.round(sy*size/64)),i=(y*224+x)*4;backgroundError+=Math.abs(target[i]-meanR)+Math.abs(target[i+1]-meanG)+Math.abs(target[i+2]-meanB)}
+          const foregroundScore=foregroundError/(template.samples.length*3*255),backgroundScore=backgroundError/(count*3*255),score=1-(foregroundScore*.8+backgroundScore*.2);
           const previous=bestByPokemon.get(template.pokemon.id);if(!previous||score>previous.score)bestByPokemon.set(template.pokemon.id,{pokemon:template.pokemon,score,source:'firered'});
         }
       }
