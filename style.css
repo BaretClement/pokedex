@@ -7,3 +7,7 @@
 @media(max-width:700px){.lookup{margin-top:14px}}
 
 [hidden]{display:none!important}
+
+.photo-preview img{cursor:crosshair;touch-action:manipulation}
+.focus-help{margin:0 0 8px;font-size:10px;color:#7a877c}
+@media(max-width:700px){.photo-preview img{width:64px;height:64px}}
