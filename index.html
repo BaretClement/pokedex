@@ -22,7 +22,7 @@
         <label class="photo-tile" for="photoInput"><span class="camera-icon">⌗</span><span class="tile-title">Prendre une photo</span><span class="tile-sub">Photographier ou choisir une image</span><input id="photoInput" type="file" accept="image/*" capture="environment" /></label>
         <div class="search-wrap"><label class="search-label" for="searchInput">RECHERCHE</label><div class="search-box"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Nom ou numéro…" autocomplete="off"/><kbd>⌘ K</kbd></div><div class="suggestions" id="suggestions"></div></div>
       </div>
-      <div class="photo-preview" id="photoPreview" hidden><img id="previewImage" alt="Photo sélectionnée"/><div><strong>Image sélectionnée</strong></div><button id="clearPhoto" aria-label="Retirer la photo">×</button></div>
+      <div class="photo-preview" id="photoPreview" hidden><div class="crop-preview"><img id="previewImage" alt="Photo sélectionnée"/><span class="crop-guide" id="cropGuide" aria-hidden="true"></span></div><div><strong>Image sélectionnée</strong></div><button id="clearPhoto" aria-label="Retirer la photo">×</button></div>
       <div class="photo-detection" id="photoDetection" hidden></div>
     </section>
 
