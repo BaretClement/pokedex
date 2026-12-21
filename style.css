@@ -76,3 +76,4 @@ body{min-height:100svh}
  .search-wrap{margin-bottom:4px;padding-bottom:4px}
  .search-box{height:52px}
 }
+.recognition-subject{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#7b877c;font-size:10px}.recognition-subject img{width:42px;height:42px;object-fit:contain;border:1px solid #e1e9df;border-radius:8px;background:#fff}
