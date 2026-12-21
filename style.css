@@ -36,3 +36,4 @@
 .read-aloud:hover:not(:disabled){background:#f9e5e7;border-color:#ce858a}
 .read-aloud:disabled{opacity:.55;cursor:wait}
 @media(max-width:700px){.read-aloud{padding:7px 9px;font-size:9px}.type-icon{width:13px;height:13px}}
+.photo-preview img{border-radius:50%}
