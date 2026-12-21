@@ -48,3 +48,31 @@
 .read-aloud{width:42px;height:42px;display:grid;place-items:center;padding:0;border-radius:50%;font-size:0}
 .read-aloud svg{width:21px;height:21px;fill:currentColor;display:block}
 @media(max-width:700px){.type-tag{font-size:10px;padding:6px 9px}.type-icon{width:17px;height:17px}.mini-type{font-size:9px}.mini-type .type-icon{width:14px;height:14px}.read-aloud{width:40px;height:40px}}
+
+/* Accueil mobile : appareil photo au centre et recherche en bas */
+body{min-height:100svh}
+.app-shell{min-height:100svh;display:flex;flex-direction:column;padding:0 40px max(12px,env(safe-area-inset-bottom))}
+.topbar{flex:none}
+.lookup.card{flex:1;min-height:0;margin:0;padding:0 24px;display:flex;flex-direction:column;border:0;border-radius:0;background:transparent;box-shadow:none}
+.lookup-grid{flex:1;min-height:0;display:flex;flex-direction:column;gap:0}
+.photo-tile{flex:1;min-height:0;padding:12px 0;border:0;background:transparent;flex-direction:column;align-items:center;justify-content:center}
+.photo-tile:hover{border:0;background:transparent}
+.camera-icon{position:relative;left:auto;top:auto;width:116px;height:116px;display:grid;place-items:center;border:2px solid #c53b43;border-radius:50%;background:#fff;box-shadow:0 12px 34px #c53b4320;color:#c53b43;transition:transform .16s ease,box-shadow .16s ease}
+.photo-tile:hover .camera-icon{transform:scale(1.04);box-shadow:0 14px 38px #c53b4330}
+.camera-icon:before,.camera-icon:after{display:none}
+.camera-icon svg{width:50px;height:50px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.tile-title{margin-top:14px;font-size:14px}
+.tile-sub{display:none}
+.search-wrap{width:min(100%,520px);margin:0 auto 10px;padding-bottom:8px}
+.search-label{margin-bottom:8px}
+.search-box{height:54px}
+.result-area{flex:none;margin-top:0}
+@media(max-width:700px){
+ .app-shell{padding:0 18px max(12px,env(safe-area-inset-bottom))}
+ .topbar{height:66px}
+ .lookup.card{padding:0}
+ .camera-icon{width:104px;height:104px}
+ .camera-icon svg{width:44px;height:44px}
+ .search-wrap{margin-bottom:4px;padding-bottom:4px}
+ .search-box{height:52px}
+}
