@@ -5,3 +5,5 @@
 /* Interface Pokédex compacte */
 .lookup{margin-top:20px}
 @media(max-width:700px){.lookup{margin-top:14px}}
+
+[hidden]{display:none!important}
